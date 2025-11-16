@@ -69,7 +69,11 @@ def space(args: argparse.Namespace) -> int:
         )
 
     API.init_apis(load_cookies(args.input_cookie_file))
-    if args.user_url:
+    if args.user_url and args.get_user_id:
+        user_id = Twspace.get_user_id(args.user_url)
+        print(user_id)
+        return EXIT_CODE_SUCCESS
+    elif args.user_url:
         twspace = Twspace.from_user_avatar(args.user_url)
     elif args.input_metadata:
         twspace = Twspace.from_file(args.input_metadata)
@@ -128,6 +132,7 @@ def main() -> int:
     parser.add_argument("-v", "--verbose", action="store_true")
     parser.add_argument("-s", "--skip-download", action="store_true")
     parser.add_argument("-k", "--keep-files", action="store_true")
+    parser.add_argument("-gid", "--get-user-id", action="store_true")
     parser.add_argument("-l", "--log", action="store_true", help="create logfile")
     parser.add_argument(
         "-c",

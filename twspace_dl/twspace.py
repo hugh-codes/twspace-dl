@@ -156,6 +156,20 @@ class Twspace(dict):
     def from_user_avatar(cls, user_url: str):
         """Create a Twspace instance from a twitter user's ongoing space"""
         user_id = API.graphql_api.user_id_from_url(user_url)
+        return cls.from_avatar_content(user_id)
+
+    @classmethod
+    def get_user_id(cls, user_url: str):
+        """Gets the user's ID"""
+        return API.graphql_api.user_id_from_url(user_url)
+    
+    @classmethod
+    def from_user_id(cls, user_id: str):
+        """Create a Twspace instance from a X user's ongoing space"""
+        return cls.from_avatar_content(user_id)
+
+    @classmethod
+    def from_avatar_content(cls, user_id: str):
         avatar_content = API.fleets_api.avatar_content(user_id)
         try:
             broadcast_id = avatar_content["users"][user_id]["spaces"]["live_content"][
@@ -166,7 +180,7 @@ class Twspace(dict):
                 "Broadcast ID is not available.\nUser is probably not live"
             ) from err
         return cls(cls._metadata(broadcast_id))
-
+    
     @classmethod
     def from_file(cls, path: str):
         """Create a Twspace instance from a metadata file"""
